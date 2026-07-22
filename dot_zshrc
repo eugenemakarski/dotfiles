@@ -1,0 +1,91 @@
+# Basic Zsh settings
+autoload -U compinit && compinit  # Enable completion system
+zstyle ':completion:*' menu select # Enable menu-style completion
+setopt auto_cd                    # Auto cd into directories
+setopt interactive_comments       # Allow comments in interactive shell
+setopt prompt_subst              # Enable prompt substitution
+
+# History settings
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt append_history            # Append to history instead of overwriting
+setopt extended_history         # Save timestamp
+setopt hist_ignore_all_dups    # No duplicate commands
+setopt share_history           # Share history between sessions
+
+# Key bindings
+# bindkey -e                     # Use emacs key bindings
+bindkey '^[[A' history-search-backward    # Up arrow
+bindkey '^[[B' history-search-forward     # Down arrow
+
+# Environment variables
+export EDITOR='nvim'
+export TERM="xterm-256color"
+
+# Node
+eval "$(fnm env --use-on-cd --shell zsh)"
+
+# Go
+export PATH=$PATH:/usr/local/go/bin
+export PATH="$PATH:$HOME/go/bin"
+
+# Create plugin directory if it doesn't exist
+mkdir -p ~/.zsh/plugins
+
+alias config='/usr/bin/git --git-dir=$HOME/.cfg/ --work-tree=$HOME'
+
+# Install and source plugins (run these commands first)
+# git clone https://github.com/zsh-users/zsh-autosuggestions ~/.zsh/plugins/zsh-autosuggestions
+# git clone https://github.com/zsh-users/zsh-syntax-highlighting ~/.zsh/plugins/zsh-syntax-highlighting
+
+#Vim controls
+bindkey -v
+
+# Reduce lag while switching modes
+export KEYTIMEOUT=1
+
+# Source plugins
+source ~/.zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source ~/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source ~/.zsh/plugins/z/z.sh
+source ~/.zsh/plugins/.zsh-vi-mode/zsh-vi-mode.plugin.zsh
+# FZF setup
+source /usr/share/fzf/shell/key-bindings.zsh
+source /usr/share/fzf/shell/completion.zsh
+
+# Use find as fallback since fd is not installed
+export FZF_DEFAULT_COMMAND='find . -type f -not -path "*/\.git/*" -not -path "*/node_modules/*"'
+export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border"
+export FZF_CTRL_R_OPTS="--sort --exact"
+
+# Git aliases
+alias g='git'
+alias gs='git status'
+alias ga='git add'
+alias gc='git commit'
+alias gp='git push'
+alias gd='git diff'
+alias gco='git checkout'
+alias gb='git branch'
+alias gf='git fetch'
+alias gl='git log'
+
+# General aliases
+alias vim='nvim'
+alias vi='nvim'
+alias ls='ls -G'
+alias ll='ls -la'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias cpc="xclip -sel c < "
+
+function git_branch() {
+    local branch
+    branch=$(git branch 2> /dev/null | sed -n -e 's/^\* \(.*\)/\1/p')
+    if [[ -n $branch ]]; then
+        echo "($branch)"
+    fi
+}
+
+PROMPT='%F{blue}%~%f %F{magenta}$(git_branch)%f%F{green}›%f '
