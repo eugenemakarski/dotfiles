@@ -9,7 +9,7 @@ return {
     build = "make tiktoken",
     opts = {
       -- See Configuration section for options
-      model = "gemini-3.5-flash",
+      model = "claude-sonnet-5",
     },
   },
 }
