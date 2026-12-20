@@ -1,30 +1,46 @@
+
 {
-  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+  description = "My NixOS configuration";
 
-  outputs = { self, nixpkgs }: {
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    nixosConfigurations.container = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      modules = [
-        ({ pkgs, ... }: {
-          boot.isContainer = true;
+    flake-parts.url = "github:hercules-ci/flake-parts";
 
-          # Let 'nixos-version --json' know about the Git revision
-          # of this flake.
-          system.configurationRevision = nixpkgs.lib.mkIf (self ? rev) self.rev;
-
-          # Network configuration.
-          networking.useDHCP = false;
-          networking.firewall.allowedTCPPorts = [ 80 ];
-
-          # Enable a web server.
-          services.httpd = {
-            enable = true;
-            adminAddr = "morty@example.org";
-          };
-        })
-      ];
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
-
   };
+
+  outputs = inputs@{ flake-parts, ... }:
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [
+        ./modules/hosts
+        # ./modules
+        inputs.home-manager.flakeModules.home-manager
+      ];
+
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+
+      perSystem = { pkgs, ... }: {
+        # Custom packages
+        # packages.my-package = pkgs.callPackage ./packages/my-package.nix {};
+
+        # Development shells
+        devShells.default = pkgs.mkShell {
+          packages = with pkgs; [
+            git
+            nixfmt
+          ];
+        };
+
+        # Nix formatter
+        formatter = pkgs.nixfmt;
+      };
+    };
 }
+
