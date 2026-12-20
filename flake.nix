@@ -1,4 +1,3 @@
-
 {
   description = "My NixOS configuration";
 
@@ -7,40 +6,21 @@
 
     flake-parts.url = "github:hercules-ci/flake-parts";
 
-    home-manager = {
-      url = "github:nix-community/home-manager";
+    import-tree.url = "github:vic/import-tree";
+
+    awww = {
+      url = "git+https://codeberg.org/LGFae/awww";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = inputs@{ flake-parts, ... }:
+  # Every .nix file under ./modules is a flake-parts module (dendritic pattern).
+  outputs =
+    inputs@{ flake-parts, import-tree, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
-        ./modules/hosts
-        # ./modules
-        inputs.home-manager.flakeModules.home-manager
+        flake-parts.flakeModules.modules
+        (import-tree ./modules)
       ];
-
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
-
-      perSystem = { pkgs, ... }: {
-        # Custom packages
-        # packages.my-package = pkgs.callPackage ./packages/my-package.nix {};
-
-        # Development shells
-        devShells.default = pkgs.mkShell {
-          packages = with pkgs; [
-            git
-            nixfmt
-          ];
-        };
-
-        # Nix formatter
-        formatter = pkgs.nixfmt;
-      };
     };
 }
-
