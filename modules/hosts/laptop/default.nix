@@ -9,6 +9,8 @@
       bluetooth
       usb
       apps
+      dev
+      docker
     ];
   };
 
