@@ -37,6 +37,22 @@ return {
     lazy = false, -- tiny; must be loaded before the first file opens
   },
 
+  -- Symbol outline sidebar; { and } jump between symbols in attached buffers
+  {
+    "stevearc/aerial.nvim",
+    dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+    event = { "BufReadPost", "BufNewFile" },
+    keys = {
+      { "<leader>co", "<cmd>AerialToggle!<CR>", desc = "Outline" },
+    },
+    opts = {
+      on_attach = function(buf)
+        vim.keymap.set("n", "{", "<cmd>AerialPrev<CR>", { buffer = buf, desc = "Previous symbol" })
+        vim.keymap.set("n", "}", "<cmd>AerialNext<CR>", { buffer = buf, desc = "Next symbol" })
+      end,
+    },
+  },
+
   -- Edit directories like a buffer; `-` opens the parent directory
   {
     "stevearc/oil.nvim",

@@ -34,7 +34,6 @@
         # Editor tooling
         tree-sitter
         fzf
-        universal-ctags
         shellcheck
       ];
     };
